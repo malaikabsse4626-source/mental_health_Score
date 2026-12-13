@@ -2,6 +2,7 @@
 import logging
 import os
 import secrets
+from pathlib import Path
 
 log = logging.getLogger("app")
 
@@ -32,7 +33,7 @@ CORS_ORIGINS = [
     if o.strip()
 ]
 
-MODEL_PATH = os.getenv("MODEL_PATH", "Mental_Health_Model.pkl")
+MODEL_PATH = os.getenv("MODEL_PATH", str(Path(__file__).resolve().parent.parent / "Mental_Health_Model.pkl"))
 
 LOGIN_MAX_FAILURES = int(os.getenv("LOGIN_MAX_FAILURES", "5"))
 LOGIN_WINDOW_SECONDS = int(os.getenv("LOGIN_WINDOW_SECONDS", "900"))
