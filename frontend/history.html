@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>History · MindTrack</title>
+<link rel="stylesheet" href="style.css">
+<script src="config.js"></script>
+<script src="app.js"></script>
+<script src="charts.js"></script>
+</head>
+<body>
+<main id="main" class="wrap"><div class="pagehead"><h1>History</h1><p class="muted">Every record you have saved. Filter, search, correct or delete.</p></div>
+<div class="tabs" role="tablist"><button type="button" role="tab" id="t-list" aria-selected="true">Records</button><button type="button" role="tab" id="t-cmp" aria-selected="false">Compare</button></div>
+<section id="p-list">
+<form id="flt" class="card" novalidate><div class="grid g3">
+<div><label for="from">From</label><input id="from" type="date"></div>
+<div><label for="to">To</label><input id="to" type="date"></div>
+<div><label for="kind">Type</label><select id="kind"><option value="all">Everything</option><option value="mental">Check-ins</option><option value="activity">Activities</option><option value="imported">App imports</option></select></div>
+<div><label for="cat">Category</label><select id="cat"><option value="">Any</option></select></div>
+<div class="span2"><label for="q">Search</label><input id="q" type="search" maxlength="60" placeholder="Search notes or category, e.g. stress or exam"></div>
+</div><div class="row"><button class="primary" type="submit">Apply</button><button type="button" id="reset">Reset</button>
+<span class="muted small push">Export these:</span><button type="button" id="ecsv">CSV</button><button type="button" id="ejson">JSON</button></div></form>
+<div class="card gap"><div id="list" aria-live="polite"></div><div class="row"><button id="more" type="button" hidden>Load more</button></div></div>
+</section>
+<section id="p-cmp" hidden><div class="card"><div class="row"><div><label for="metric">Compare score with</label><select id="metric"></select></div><div><label for="span">Period</label><select id="span"><option value="30">Last 30 days</option><option value="90" selected>Last 90 days</option><option value="180">Last 180 days</option></select></div></div>
+<p class="note" id="ctext"></p><h3>Score against the chosen value, one dot per day</h3><div id="sc"></div>
+<h3>Over time</h3><div id="ln1"></div><div id="ln2"></div></div></section>
+<p class="hint" id="nt"></p></main>
+<script src="js/history.js"></script>
+</body>
+</html>

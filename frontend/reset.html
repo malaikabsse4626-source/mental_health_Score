@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>New password · MindTrack</title>
+<link rel="stylesheet" href="style.css">
+<script src="config.js"></script>
+<script src="app.js"></script>
+
+</head>
+<body>
+<main id="main" class="wrap narrow formcard"><div class="card">
+<h1>Choose a new password</h1>
+<form id="f" novalidate><label for="pw">New password</label><input id="pw" type="password" autocomplete="new-password" required aria-describedby="pwh">
+<p class="hint" id="pwh">At least 10 characters with a capital letter, a small letter, a number and a symbol.</p>
+<label for="pw2">Repeat password</label><input id="pw2" type="password" autocomplete="new-password" required>
+<p class="err" id="err" role="alert" hidden></p>
+<button class="primary" id="go" type="submit">Save new password</button></form></div></main>
+<script src="js/reset.js"></script>
+</body>
+</html>

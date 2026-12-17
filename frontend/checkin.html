@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Daily check-in · MindTrack</title>
+<link rel="stylesheet" href="style.css">
+<script src="config.js"></script>
+<script src="app.js"></script>
+
+</head>
+<body>
+<main id="main" class="wrap narrow"><div class="pagehead"><h1>Daily check-in</h1><p class="muted" id="sub">About a minute. Only the first question is required.</p></div>
+<form id="f" class="card" novalidate>
+<div class="row between"><label for="day" class="lbl">Day</label><input id="day" type="date" class="auto"></div>
+<div class="q"><div class="lbl" id="os-l">Overall mental-health score today</div>
+<div class="score"><span class="big" id="osv" aria-live="polite">7</span><span class="muted">out of 10</span></div>
+<input id="os" type="range" min="1" max="10" step="1" value="7" aria-labelledby="os-l">
+<div class="ends"><span>1 · very low</span><span>very good · 10</span></div></div>
+<div id="qs"></div>
+<div class="q"><label for="notes" class="lbl">Notes (optional)</label><textarea id="notes" maxlength="500" placeholder="Anything worth remembering about today?"></textarea><div class="hint"><span id="cnt">0</span>/500. Notes stay private to you and are never part of research exports.</div></div>
+<p class="err" id="err" role="alert" hidden></p>
+<div class="sticky"><button class="primary" id="go" type="submit">Save check-in</button></div>
+</form><div id="after" class="card" hidden></div><p class="hint" id="nt"></p></main>
+<script src="js/checkin.js"></script>
+</body>
+</html>

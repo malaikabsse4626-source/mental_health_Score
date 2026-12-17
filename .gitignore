@@ -1,7 +1,9 @@
 
 venv/
 .venv/
-__pycache__/
-*.db
 .env
-app_backup/
+*.db
+__pycache__/
+.pytest_cache/
+*.pkl
+collected_data.csv

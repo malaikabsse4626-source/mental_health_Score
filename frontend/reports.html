@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Reports · MindTrack</title>
+<link rel="stylesheet" href="style.css">
+<script src="config.js"></script>
+<script src="app.js"></script>
+<script src="charts.js"></script>
+</head>
+<body>
+<main id="main" class="wrap"><div class="pagehead row between"><div><h1>Reports and insights</h1><p class="muted">Patterns in your own entries. They are possible associations, not diagnoses or causes.</p></div>
+<div><label for="days" class="sr">Period</label><select id="days"><option value="30">Last 30 days</option><option value="90" selected>Last 90 days</option><option value="180">Last 180 days</option><option value="365">Last year</option></select></div></div>
+<div id="guide"></div><div class="grid g2" id="out"><div class="card empty">Loading…</div></div><p class="hint" id="nt"></p></main>
+<script src="js/reports.js"></script>
+</body>
+</html>

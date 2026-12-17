@@ -39,5 +39,7 @@ def add_missing_columns():
                     continue
                 ddl = f"ALTER TABLE {table.name} ADD COLUMN {col.name} {col.type.compile(engine.dialect)}"
                 if col.server_default is not None:
-                    ddl += f" NOT NULL DEFAULT {col.server_default.arg}"
+                    arg = str(col.server_default.arg)
+                    default = arg if arg.lstrip("-").replace(".", "", 1).isdigit() else "'" + arg.replace("'", "''") + "'"
+                    ddl += f" NOT NULL DEFAULT {default}"
                 conn.execute(text(ddl))

@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Daily activities · MindTrack</title>
+<link rel="stylesheet" href="style.css">
+<script src="config.js"></script>
+<script src="app.js"></script>
+
+</head>
+<body>
+<main id="main" class="wrap narrow"><div class="pagehead"><h1>Daily activities</h1><p class="muted" id="sub">Roughly is fine. Fill in only what applies.</p></div>
+<form id="f" class="card" novalidate>
+<div class="row between"><label for="day" class="lbl">Day</label><input id="day" type="date" class="auto"></div>
+<div id="fields"></div>
+<div class="q"><label for="on" class="lbl">Other activity note (optional)</label><input id="on" type="text" maxlength="200" placeholder="e.g. volunteering, travel"></div>
+<p class="hint">To remove a value you saved earlier, delete it on the History page.</p>
+<p class="err" id="err" role="alert" hidden></p>
+<div class="sticky"><button class="primary" id="go" type="submit">Save activities</button></div>
+</form><p class="hint" id="nt"></p></main>
+<script src="js/activities.js"></script>
+</body>
+</html>
