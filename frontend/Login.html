@@ -1,25 +1,117 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex">
-<title>Log in · MindTrack</title>
-<link rel="stylesheet" href="style.css">
-<script src="config.js"></script>
-<script src="app.js"></script>
-
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Login Form</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap">
+  <style>
+    :root {
+      --gradient: linear-gradient(45deg, #4158d0, #c850c0);
+      --card: #fff;
+      --text: #262626;
+      --border: #d3d3d3;
+      --link: #4158d0;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root { color-scheme: dark; --card: #1f1f28; --text: #eee; --border: #4a4a55; --link: #99a8ff; }
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; font-family: "Poppins", sans-serif; }
+    body {
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
+      background: linear-gradient(135deg, #71b7e6, #9b59b6);
+      color: var(--text);
+    }
+    .card {
+      width: 100%;
+      max-width: 380px;
+      background: var(--card);
+      border-radius: 15px;
+      overflow: hidden;
+      box-shadow: 0 15px 20px rgba(0, 0, 0, .1);
+    }
+    h1 {
+      height: 100px;
+      display: grid;
+      place-items: center;
+      font-size: 35px;
+      font-weight: 600;
+      color: #fff;
+      background: var(--gradient);
+    }
+    form { padding: 30px 30px 50px; }
+    .input {
+      display: block;
+      width: 100%;
+      height: 50px;
+      margin-bottom: 20px;
+      padding: 0 20px;
+      font-size: 16px;
+      color: var(--text);
+      background: transparent;
+      border: 1px solid var(--border);
+      border-radius: 25px;
+      outline: none;
+    }
+    .input:focus { border-color: var(--link); }
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
+      margin: -6px 8px 0;
+      font-size: 14px;
+    }
+    .row label { display: flex; align-items: center; gap: 5px; cursor: pointer; }
+    a { color: var(--link); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    button {
+      width: 100%;
+      height: 50px;
+      margin-top: 24px;
+      border: 0;
+      border-radius: 25px;
+      color: #fff;
+      font-size: 19px;
+      font-weight: 500;
+      background: var(--gradient);
+      cursor: pointer;
+    }
+    button:hover { filter: brightness(1.08); }
+    button:focus-visible, a:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+    .signup { margin-top: 30px; text-align: center; font-size: 14px; }
+    #message { margin-top: 10px; text-align: center; font-size: 14px; }
+  </style>
 </head>
 <body>
-<main id="main" class="wrap narrow formcard"><div class="card">
-<h1>Welcome back</h1><p class="muted">Log in to continue your daily check-ins.</p>
-<div id="msg" role="status"></div>
-<form id="f" novalidate>
-<label for="email">Email</label><input id="email" type="email" autocomplete="username" required>
-<label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password" required>
-<p class="err" id="err" role="alert" hidden></p>
-<div class="row between"><button class="primary" id="go" type="submit">Log in</button><a href="forgot.html">Forgot password?</a></div>
-</form><p class="small muted">New here? <a href="register.html">Create an account</a></p></div></main>
-<script src="js/login.js"></script>
+  <main class="card">
+    <h1>Login Form</h1>
+    <form id="form">
+      <input class="input" type="email" name="email" placeholder="Email Address" aria-label="Email Address" autocomplete="email" required>
+      <input class="input" type="password" name="password" placeholder="Password" aria-label="Password" autocomplete="current-password" required>
+
+      <div class="row">
+        <label><input type="checkbox" name="remember"> Remember me</label>
+        <a href="#">Forgot password?</a>
+      </div>
+
+      <button type="submit">Login</button>
+      <p class="signup">Not a member? <a href="Registration.html">Signup now</a></p>
+      <p id="message" role="status"></p>
+    </form>
+  </main>
+
+  <script src="config.js"></script>
+  <script src="auth.js"></script>
+  <script>
+    connectForm("/auth/login", (data) => ({
+      email: data.get("email").trim(),
+      password: data.get("password"),
+    }), { email: "email", password: "currentPassword" });
+  </script>
 </body>
 </html>

@@ -1,25 +1,54 @@
 import re
-import datetime as dt
+from datetime import date, datetime
 from typing import Literal
-from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator, model_validator
-from .catalog import PROVIDERS, SCOPES
+
+Gender = Literal["Male", "Female"]
+AcademicLevel = Literal["High School", "Undergraduate", "Graduate"]
+Platform = Literal[
+    "Facebook", "LinkedIn", "Instagram", "Snapchat", "Twitter", "YouTube",
+    "TikTok", "LINE", "KakaoTalk", "VKontakte", "WhatsApp", "WeChat",
+]
+Purpose = Literal["Networking", "Education", "Entertainment", "News"]
+Stress = Literal["Low", "Medium", "High", "Very High"]
 
 # Tiny denylist. For real use, check against a breached-password service (e.g. HIBP k-anonymity API).
 COMMON_PASSWORDS = {
     "password123", "password1234", "1234567890", "12345678910", "qwertyuiop",
     "qwerty12345", "iloveyou123", "admin12345", "welcome1234", "letmein1234",
 }
+
 _NAME_OK = re.compile(r"^[^\W\d_]+(?:[ .'\-][^\W\d_]+)*\.?$", re.UNICODE)
 
+
 class _Base(BaseModel):
-    model_config = ConfigDict(str_strip_whitespace=True, extra="forbid")
+    model_config = ConfigDict(str_strip_whitespace=True)
+
+
+def _check_name(v: str) -> str:
+    v = " ".join(v.split())
+    if not _NAME_OK.match(v):
+        raise ValueError("Use letters, spaces, hyphens, apostrophes or dots only.")
+    return v
+
 
 def _blank_to_none(v):
     return None if isinstance(v, str) and v.strip() == "" else v
 
-def check_password(pw: str, email: str = "") -> str:
+
+def age_from(dob: date) -> int:
+    today = date.today()
+    return today.year - dob.year - ((today.month, today.day) < (dob.month, dob.day))
+
+
+def _check_dob(v: date | None) -> date | None:
+    if v is not None and not 18 <= age_from(v) <= 100:
+        raise ValueError("You must be between 18 and 100 years old.")
+    return v
+
+
+def _check_password(pw: str, email: str) -> None:
     if not all(re.search(p, pw) for p in (r"[A-Z]", r"[a-z]", r"\d", r"[^A-Za-z0-9]")):
         raise ValueError("Password needs a capital letter, a small letter, a number and a symbol.")
     if pw.lower() in COMMON_PASSWORDS:
@@ -27,25 +56,36 @@ def check_password(pw: str, email: str = "") -> str:
     local = email.split("@")[0]
     if len(local) >= 4 and local in pw.lower():
         raise ValueError("Password must not contain your email name.")
-    return pw
+
 
 # ---------- Auth ----------
 class RegisterIn(_Base):
     email: EmailStr
     password: str = Field(min_length=10, max_length=128)
-    accept_privacy: bool
+    full_name: str = Field(min_length=2, max_length=60)
+    date_of_birth: date
+    gender: Gender | None = None
+    country: str = Field(min_length=2, max_length=56)
+    academic_level: AcademicLevel
+
+    _blank = field_validator("gender", mode="before")(_blank_to_none)
+    _dob = field_validator("date_of_birth")(_check_dob)
 
     @field_validator("email")
     @classmethod
-    def _lower(cls, v: str) -> str:
+    def _lower_email(cls, v: str) -> str:
         return v.lower()
 
+    @field_validator("full_name")
+    @classmethod
+    def _name(cls, v: str) -> str:
+        return _check_name(v)
+
     @model_validator(mode="after")
-    def _rules(self):
-        if not self.accept_privacy:
-            raise ValueError("You must accept the Privacy Policy to create an account.")
-        check_password(self.password, self.email)
+    def _password_rules(self):
+        _check_password(self.password, self.email)
         return self
+
 
 class LoginIn(_Base):
     email: EmailStr
@@ -53,137 +93,133 @@ class LoginIn(_Base):
 
     @field_validator("email")
     @classmethod
-    def _lower(cls, v: str) -> str:
+    def _lower_email(cls, v: str) -> str:
         return v.lower()
 
-class ForgotIn(_Base):
+
+class DeleteAccountIn(_Base):
+    password: str = Field(min_length=1, max_length=128)
+
+
+# ---------- Profile ----------
+class ProfileUpdate(_Base):
+    """Only the fields that are sent get changed. A blank value clears an optional field."""
+
+    full_name: str | None = Field(default=None, min_length=2, max_length=60)
+    date_of_birth: date | None = None
+    gender: Gender | None = None
+    country: str | None = Field(default=None, max_length=56)
+    academic_level: AcademicLevel | None = None
+    stress_level: Stress | None = None
+    most_used_platform: Platform | None = None
+    purpose_of_use: Purpose | None = None
+    avg_daily_usage_hours: float | None = Field(default=None, ge=0, le=24)
+    daily_unlocks: int | None = Field(default=None, ge=0, le=2000)
+    study_hours: float | None = Field(default=None, ge=0, le=24)
+    physical_activity_hours: float | None = Field(default=None, ge=0, le=24)
+    sleep_hours_per_night: float | None = Field(default=None, ge=0, le=24)
+
+    _blank = field_validator("*", mode="before")(_blank_to_none)
+    _dob = field_validator("date_of_birth")(_check_dob)
+
+    @field_validator("full_name")
+    @classmethod
+    def _name(cls, v: str | None) -> str | None:
+        return None if v is None else _check_name(v)
+
+
+class EmailChangeIn(_Base):
     email: EmailStr
+    password: str = Field(min_length=1, max_length=128)
 
     @field_validator("email")
     @classmethod
-    def _lower(cls, v: str) -> str:
+    def _lower_email(cls, v: str) -> str:
         return v.lower()
 
-class ResetIn(_Base):
-    token: str = Field(min_length=20, max_length=200)
-    new_password: str = Field(min_length=10, max_length=128)
-
-    @field_validator("new_password")
-    @classmethod
-    def _pw(cls, v: str) -> str:
-        return check_password(v)
 
 class PasswordChangeIn(BaseModel):
     current_password: str = Field(min_length=1, max_length=128)
     new_password: str = Field(min_length=10, max_length=128)
 
-class DeleteAccountIn(_Base):
-    password: str = Field(min_length=1, max_length=128)
 
-# ---------- Onboarding ----------
-Occupation = Literal["student", "working", "both", "other"]
-AcademicLevel = Literal["High School", "Undergraduate", "Graduate"]
-Gender = Literal["Female", "Male", "Non-binary", "Prefer not to say"]
-
-class OnboardingIn(_Base):
-    display_name: str = Field(min_length=2, max_length=40)
-    occupation: Occupation
-    academic_level: AcademicLevel | None = None
-    gender: Gender | None = None
-    sleep_goal_hours: float = Field(default=8.0, ge=4, le=12)
-    timezone: str = "UTC"
-
-    _blank = field_validator("academic_level", "gender", mode="before")(_blank_to_none)
-
-    @field_validator("display_name")
-    @classmethod
-    def _name(cls, v: str) -> str:
-        v = " ".join(v.split())
-        if not _NAME_OK.match(v):
-            raise ValueError("Use letters, spaces, hyphens, apostrophes or dots only.")
-        return v
-
-    @field_validator("timezone")
-    @classmethod
-    def _tz(cls, v: str) -> str:
-        try:
-            ZoneInfo(v)
-        except (ZoneInfoNotFoundError, ValueError, OSError):
-            raise ValueError("Unknown time zone.")
-        return v
-
-# ---------- Consent ----------
-class ConsentIn(_Base):
-    consent_type: Literal["privacy_policy", "research_data", "model_training"]
-    granted: bool
-
-# ---------- Check-in and activities ----------
-class CheckinIn(_Base):
-    date: dt.date | None = None
-    overall_score: int = Field(ge=1, le=10)
-    mood: int | None = Field(default=None, ge=1, le=5)
-    stress: int | None = Field(default=None, ge=1, le=5)
-    anxiety: int | None = Field(default=None, ge=1, le=5)
-    energy: int | None = Field(default=None, ge=1, le=5)
-    sleep_quality: int | None = Field(default=None, ge=1, le=5)
-    work_pressure: int | None = Field(default=None, ge=1, le=5)
-    social_interaction: int | None = Field(default=None, ge=1, le=5)
-    physical_activity: int | None = Field(default=None, ge=1, le=5)
-    notes: str | None = Field(default=None, max_length=500)
-
-    _blank = field_validator("notes", mode="before")(_blank_to_none)
-
-class ActivityIn(_Base):
-    date: dt.date | None = None
-    study_minutes: float | None = Field(default=None, ge=0, le=1440)
-    work_minutes: float | None = Field(default=None, ge=0, le=1440)
-    exercise_minutes: float | None = Field(default=None, ge=0, le=1440)
-    sleep_hours: float | None = Field(default=None, ge=0, le=24)
-    screen_minutes: float | None = Field(default=None, ge=0, le=1440)
-    social_minutes: float | None = Field(default=None, ge=0, le=1440)
-    entertainment_minutes: float | None = Field(default=None, ge=0, le=1440)
-    break_minutes: float | None = Field(default=None, ge=0, le=1440)
-    other_minutes: float | None = Field(default=None, ge=0, le=1440)
-    other_notes: str | None = Field(default=None, max_length=200)
-
-    _blank = field_validator("other_notes", mode="before")(_blank_to_none)
-
-class RecordPatch(_Base):
-    value: float | None = None
-    notes: str | None = Field(default=None, max_length=500)
-
-# ---------- Connections ----------
-class ConnectIn(_Base):
-    provider: str
-    consent: bool
-    scopes: list[str] = Field(min_length=1)
+class ProfileOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    full_name: str
+    age: int
+    date_of_birth: date | None
+    gender: str | None
+    country: str | None
+    academic_level: str | None
+    stress_level: str | None
+    most_used_platform: str | None
+    purpose_of_use: str | None
+    avg_daily_usage_hours: float | None
+    daily_unlocks: int | None
+    study_hours: float | None
+    physical_activity_hours: float | None
+    sleep_hours_per_night: float | None
 
     @model_validator(mode="after")
-    def _ok(self):
-        if self.provider not in PROVIDERS:
-            raise ValueError("Unsupported app.")
-        if not self.consent:
-            raise ValueError("Consent is required to connect an app.")
-        bad = [s for s in self.scopes if s not in SCOPES]
-        if bad:
-            raise ValueError("Unknown data type requested.")
+    def _current_age(self):
+        if self.date_of_birth:
+            self.age = age_from(self.date_of_birth)
         return self
 
-class ImportRow(_Base):
-    date: dt.date
-    usage_minutes: float | None = Field(default=None, ge=0, le=1440)
-    sessions: float | None = Field(default=None, ge=0, le=5000)
-    peak_hour: float | None = Field(default=None, ge=0, le=23)
 
-class ImportIn(_Base):
-    rows: list[ImportRow] = Field(min_length=1, max_length=800)
+class UserOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    id: int
+    email: str
+    created_at: datetime
+    profile: ProfileOut
 
-# ---------- Notifications ----------
-class NotificationPrefIn(_Base):
-    daily_reminder: bool
-    reminder_time: str = Field(pattern=r"^([01]\d|2[0-3]):[0-5]\d$")
-    missing_entries: bool
-    weekly_summary: bool
-    expiry_alerts: bool
-    browser_alerts: bool
 
+class TokenOut(BaseModel):
+    access_token: str
+    token_type: str = "bearer"
+    user: UserOut
+
+
+# ---------- Prediction ----------
+class PredictIn(_Base):
+    """Same fields as your original StudentData. Age is limited to 18-24 because that is the
+    range the model was trained on; a random forest cannot extrapolate beyond it."""
+
+    age: int = Field(ge=18, le=24)
+    gender: Gender
+    country: str = Field(min_length=1, max_length=56)
+    academic_level: AcademicLevel
+    most_used_platform: Platform
+    purpose_of_use: Purpose
+    avg_daily_usage_hours: float = Field(ge=0, le=24)
+    daily_unlocks: int = Field(ge=0, le=2000)
+    study_hours: float = Field(ge=0, le=24)
+    physical_activity_hours: float = Field(ge=0, le=24)
+    sleep_hours_per_night: float = Field(ge=0, le=24)
+    stress_level: Stress
+
+    @model_validator(mode="after")
+    def _time_budget(self):
+        total = self.study_hours + self.physical_activity_hours + self.sleep_hours_per_night
+        if total > 24:
+            raise ValueError(
+                f"Study, activity and sleep add up to {total:.1f} hours, which is more than a day."
+            )
+        return self
+
+
+class PredictOut(BaseModel):
+    submission_id: int
+    predicted_mental_health_score: float
+    model_version: str
+    created_at: datetime
+
+
+class SubmissionOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    id: int
+    created_at: datetime
+    prediction: float
+    model_version: str
+    features: dict

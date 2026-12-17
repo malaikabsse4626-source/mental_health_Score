@@ -1,1 +1,252 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>MindTrack</title><script src="js/index.js"></script><noscript><meta http-equiv="refresh" content="0;url=login.html"></noscript></head><body><p><a href="login.html">Continue</a></p></body></html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Student Mental Health Score Predictor</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-stress="none">
+  <div class="ambient" id="ambient" aria-hidden="true">
+    <span class="blob blob-a"></span>
+    <span class="blob blob-b"></span>
+    <span class="blob blob-c"></span>
+  </div>
+  <div class="scanlines" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="status-chip" aria-hidden="true">
+      <span class="battery"><i></i></span>
+      <span>Screen time today</span>
+      <strong id="screentime">06:42:00</strong>
+    </div>
+    <h1 class="glitch" data-text="Your feed is on. How are you holding up?">Your feed is on. How are you holding up?</h1>
+    <p>Enter a student's daily habits and the model estimates a mental health score.</p>
+  </header>
+
+  <nav class="account-nav">
+  <a href="Login.html"
+     class="account-link"
+     id="account-link"
+     aria-label="Login or view profile"
+     title="Login / My Profile">
+
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <circle cx="12" cy="8" r="4"></circle>
+      <path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"></path>
+    </svg>
+
+    <span id="account-link-text">Login / Register</span>
+  </a>
+</nav>
+
+  <main class="layout">
+    <form id="predict-form" class="form" novalidate autocomplete="off">
+
+      <fieldset>
+        <legend>About the student</legend>
+        <div class="grid">
+          <div class="field">
+            <label for="age">Age</label>
+            <input type="number" id="age" name="age" min="18" max="24" step="1" inputmode="numeric" placeholder="e.g. 20" required>
+            <p class="hint">Whole number, 18–24</p>
+            <p class="error" data-error-for="age"></p>
+          </div>
+
+          <div class="field">
+            <label for="gender">Gender</label>
+            <select id="gender" name="gender" required>
+              <option value="" selected disabled>Select…</option>
+              <option>Male</option>
+              <option>Female</option>
+            </select>
+            <p class="error" data-error-for="gender"></p>
+          </div>
+
+          <div class="field">
+            <label for="country">Country</label>
+            <select id="country" name="country" required>
+              <option value="" selected disabled>Select…</option>
+              <option>India</option>
+              <option>USA</option>
+              <option>Canada</option>
+              <option>Australia</option>
+              <option>UK</option>
+              <option>Germany</option>
+              <option>Mexico</option>
+              <option>Turkey</option>
+              <option>France</option>
+              <option>Other</option>
+            </select>
+            <p class="error" data-error-for="country"></p>
+          </div>
+
+          <div class="field">
+            <label for="academic_level">Academic level</label>
+            <select id="academic_level" name="academic_level" required>
+              <option value="" selected disabled>Select…</option>
+              <option>High School</option>
+              <option>Undergraduate</option>
+              <option>Graduate</option>
+            </select>
+            <p class="error" data-error-for="academic_level"></p>
+          </div>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Social media use</legend>
+        <div class="grid">
+          <div class="field">
+            <label for="most_used_platform">Most used platform</label>
+            <select id="most_used_platform" name="most_used_platform" required>
+              <option value="" selected disabled>Select…</option>
+              <option>Facebook</option>
+              <option>Instagram</option>
+              <option>TikTok</option>
+              <option>YouTube</option>
+              <option>Snapchat</option>
+              <option>Twitter</option>
+              <option>LinkedIn</option>
+              <option>WhatsApp</option>
+              <option>WeChat</option>
+              <option>LINE</option>
+              <option>KakaoTalk</option>
+              <option>VKontakte</option>
+            </select>
+            <p class="error" data-error-for="most_used_platform"></p>
+          </div>
+
+          <div class="field">
+            <label for="purpose_of_use">Main purpose</label>
+            <select id="purpose_of_use" name="purpose_of_use" required>
+              <option value="" selected disabled>Select…</option>
+              <option>Entertainment</option>
+              <option>Education</option>
+              <option>Networking</option>
+              <option>News</option>
+            </select>
+            <p class="error" data-error-for="purpose_of_use"></p>
+          </div>
+
+          <div class="field">
+            <label for="avg_daily_usage_hours">Daily usage (hours)</label>
+            <input type="number" id="avg_daily_usage_hours" name="avg_daily_usage_hours" min="0" max="24" step="0.1" inputmode="decimal" placeholder="e.g. 4.5" required>
+            <p class="hint">0–24</p>
+            <p class="error" data-error-for="avg_daily_usage_hours"></p>
+          </div>
+
+          <div class="field">
+            <label for="daily_unlocks">Phone unlocks per day</label>
+            <input type="number" id="daily_unlocks" name="daily_unlocks" min="0" max="2000" step="1" inputmode="numeric" placeholder="e.g. 80" required>
+            <p class="hint">Whole number, 0–2000</p>
+            <p class="error" data-error-for="daily_unlocks"></p>
+          </div>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Daily routine</legend>
+        <div class="grid">
+          <div class="field">
+            <label for="study_hours">Study (hours)</label>
+            <input type="number" id="study_hours" name="study_hours" min="0" max="24" step="0.1" inputmode="decimal" placeholder="e.g. 3" required>
+            <p class="hint">0–24</p>
+            <p class="error" data-error-for="study_hours"></p>
+          </div>
+
+          <div class="field">
+            <label for="physical_activity_hours">Physical activity (hours)</label>
+            <input type="number" id="physical_activity_hours" name="physical_activity_hours" min="0" max="24" step="0.1" inputmode="decimal" placeholder="e.g. 1" required>
+            <p class="hint">0–24</p>
+            <p class="error" data-error-for="physical_activity_hours"></p>
+          </div>
+
+          <div class="field">
+            <label for="sleep_hours_per_night">Sleep per night (hours)</label>
+            <input type="number" id="sleep_hours_per_night" name="sleep_hours_per_night" min="0" max="24" step="0.1" inputmode="decimal" placeholder="e.g. 7" required>
+            <p class="hint">0–24</p>
+            <p class="error" data-error-for="sleep_hours_per_night"></p>
+          </div>
+
+          <div class="field">
+            <label for="stress_level">Stress level</label>
+            <select id="stress_level" name="stress_level" required>
+              <option value="" selected disabled>Select…</option>
+              <option>Low</option>
+              <option>Medium</option>
+              <option>High</option>
+              <option>Very High</option>
+            </select>
+            <p class="error" data-error-for="stress_level"></p>
+          </div>
+        </div>
+        <p id="time-warning" class="note" hidden></p>
+      </fieldset>
+
+      <div class="actions">
+        <button type="submit" id="submit-btn" class="btn-primary">
+          <span class="btn-label">Estimate score</span>
+          <span class="btn-spinner" aria-hidden="true"></span>
+        </button>
+        <button type="reset" id="reset-btn" class="btn-quiet">Clear form</button>
+      </div>
+    </form>
+
+    <aside class="result" id="result" data-state="idle" aria-live="polite" aria-busy="false">
+
+      <div class="state state-idle">
+        <div class="idle-ring" aria-hidden="true"></div>
+        <h2>Your estimate appears here</h2>
+        <p>Fill in the form and select <strong>Estimate score</strong>. You need to log in first. Each estimate is saved to your history.</p>
+      </div>
+
+      <div class="state state-loading">
+        <div class="feed" aria-hidden="true">
+          <div class="feed-track">
+            <div class="post"><i class="avatar"></i><span class="lines"><b></b><b></b></span></div>
+            <div class="post"><i class="avatar"></i><span class="lines"><b></b><b></b></span></div>
+            <div class="post"><i class="avatar"></i><span class="lines"><b></b><b></b></span></div>
+            <div class="post"><i class="avatar"></i><span class="lines"><b></b><b></b></span></div>
+            <div class="post"><i class="avatar"></i><span class="lines"><b></b><b></b></span></div>
+            <div class="post"><i class="avatar"></i><span class="lines"><b></b><b></b></span></div>
+          </div>
+        </div>
+        <h2>Running the model…</h2>
+        <p id="loading-line">Counting phone unlocks…</p>
+      </div>
+
+      <div class="state state-success">
+        <h2>Predicted mental health score</h2>
+        <div class="gauge" id="gauge">
+          <svg id="gauge-svg" viewBox="0 0 200 112" role="img" aria-labelledby="gauge-title">
+            <title id="gauge-title">Score gauge</title>
+            <path class="gauge-track" d="M 20 100 A 80 80 0 0 1 180 100" pathLength="100"/>
+            <path class="gauge-fill" id="gauge-fill" d="M 20 100 A 80 80 0 0 1 180 100" pathLength="100"/>
+          </svg>
+          <div class="gauge-readout">
+            <span id="score-value" class="score-value">0.00</span>
+            <span class="score-scale" id="score-scale">out of 10</span>
+          </div>
+          <div class="burst" id="burst" aria-hidden="true"></div>
+        </div>
+        <p id="score-band" class="score-band"></p>
+        <p class="disclaimer">This is a model estimate, not a clinical assessment. If you or someone you know is struggling, talk to a counsellor or doctor.</p>
+      </div>
+
+      <div class="state state-error" role="alert">
+        <h2 id="error-title">Something went wrong</h2>
+        <p id="error-message"></p>
+        <ul id="error-list" class="error-list"></ul>
+        <button type="button" id="retry-btn" class="btn-quiet">Try again</button>
+      </div>
+    </aside>
+  </main>
+
+  <script src="config.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
