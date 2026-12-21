@@ -1,72 +1,190 @@
-﻿# mental_health_Score
+# Student Mental Health Score
 
- # Student Mental Health Score Predictor
+A student wellbeing web app for daily check-ins, mental-health score estimates, personal history,
+and optional, behavior-based support suggestions. It combines a React/TanStack frontend with a
+FastAPI API and uses SQLite locally by default; PostgreSQL can be configured with
+`DATABASE_URL`.
 
-A predictor system that estimates a student's mental health score (about 3.6 to 9.4) from social media use and daily habits, using a Random Forest regression model.
+> **Important:** Scores and suggestions are for general awareness only. They are not a diagnosis,
+> treatment recommendation, or substitute for professional care. The score model describes
+> associations in its training data, not causes or individual clinical risk.
 
-**Team:** Rabiya Saeed (4619-FOC/BSSE/F23) and Malaika Mehsud (4626-FOC/BSSE/F23)
+## Features
 
-## Live demo
+- Account registration, sign-in, profile, and onboarding
+- Daily wellbeing check-ins and activity tracking
+- Mental-health score estimates and prediction history
+- Dashboard summaries and trends
+- Personalized, optional wellness suggestions on the Support page
+- Counsellor and crisis-support information
+- Consent-controlled research features, with exports restricted to configured administrators
 
-- App: https://mentalhealthscore-frontend.vercel.app
-- API documentation: https://mental-health-score-p4t5.vercel.app/docs
-- Dataset: https://www.kaggle.com/datasets/shivasingh4945/student-social-media-and-mental-health-impact (CC BY 4.0)
+The app requires a daily check-in before showing the updated dashboard estimate. Prediction is
+performed before the new score is saved; a failed prediction must not produce an updated dashboard.
 
-> The score is a model estimate for awareness only. It is not a clinical assessment or a diagnosis.
+## Technology
 
-## Problem statement
+- **Frontend:** React, TypeScript, TanStack Start/Router, TanStack Query, Vite
+- **Backend:** FastAPI, Pydantic, SQLAlchemy
+- **Database:** SQLite by default; PostgreSQL supported through `DATABASE_URL`
+- **Score inference:** compact random-forest model evaluated in TypeScript
+- **Recommendation logic:** transparent, deterministic content-based ranking in Python
 
-A student's screen time, phone unlocks, sleep, study hours and stress change every day, but they are rarely looked at together. This project asks whether a model can estimate a mental health score from twelve everyday details.
+FastAPI handles authentication, persistence, tracking, and research endpoints. It does not run
+Python model inference for score prediction. The compact forest is evaluated in the TanStack
+server-side prediction flow, and the resulting estimate is saved through the API.
 
-## Proposed solution
+## Data
 
-A student creates an account, enters twelve details, and the system validates them, applies the same preprocessing used in training, and returns a score from the trained model. Scores are saved in a personal history.
+The score predictor uses the **Student Social Media and Mental Health Impact** dataset by
+[Shiva Singh on Kaggle](https://www.kaggle.com/datasets/shivasingh4945/student-social-media-and-mental-health-impact).
+The project copy is at
+[`backend/datasets/Student Social Media And Mental Health Impact.csv`](backend/datasets/Student%20Social%20Media%20And%20Mental%20Health%20Impact.csv).
+It contains 5,000 rows and 13 columns: 12 input features and the `Mental_Health_Score` target.
+The inputs describe age, gender, country, academic level, social-media platform and purpose,
+usage hours, unlocks, study hours, physical activity, sleep, and stress.
 
-## Key features
+The training notebook's reported preparation removes duplicate rows, handles negative physical
+activity values, groups countries, and checks outliers. The training set is split from the test
+set before fitting preprocessing and model pipelines. The dataset's Kaggle page identifies the
+data license as CC BY 4.0; preserve attribution and confirm the terms on the source page when
+redistributing the dataset.
 
-- Mental health score prediction with a visual gauge
-- Registration and login with hashed passwords and token-based sessions
-- Editable profile (details, stress level, daily habits)
-- History of past scores
-- Input validation (for example, no more than 24 hours in a day)
-- Change email or password, and delete account
+The recommendation engine can use descriptive 75th/95th-percentile references for usage, phone
+unlocks, and study time from the supplied CSV. These are cohort comparisons, **not health
+thresholds**. The score target is not used to train an intervention recommender.
 
-## Dataset
+## How the score model was trained
 
-Student Social Media and Mental Health Impact: 5,000 records, 13 columns (12 inputs and the target `Mental_Health_Score`). No missing values; 2 duplicate rows removed.
+The score estimator is a scikit-learn regression pipeline trained offline on the dataset's
+`Mental_Health_Score` target. The deployed model is a 100-tree `RandomForestRegressor`; inference
+uses the saved forest rather than fitting a model in the web application.
 
-## How the model was built (see `ML_Project.ipynb`)
+The documented training workflow is:
 
-1. **EDA:** target histogram, correlation heatmap, box plot of score by stress level, scatter plots (usage and sleep against score), platform counts.
-2. **Cleaning:** duplicates dropped, negative physical activity hours set to 0, outliers checked with the IQR rule.
-3. **Feature engineering:** countries grouped into 9 named countries plus "Other".
-4. **Preprocessing (ColumnTransformer):** log transform and scaling for study hours, scaling for other numeric columns, ordinal encoding for stress level, one-hot encoding for other categories (12 features become 38 columns).
-5. **Training:** 70/30 train-test split (random_state = 42); Linear Regression baseline and Random Forest, both inside a scikit-learn Pipeline.
-6. **Tuning:** RandomizedSearchCV, 15 iterations, 5-fold cross-validation.
+1. Use a reproducible 70/30 train/test split with `random_state=42`.
+2. Apply `log1p` and standard scaling to the skewed `Study_Hours` feature.
+3. Standard-scale numeric inputs, encode `Stress_Level` in its natural order, and one-hot encode
+   categorical inputs. The fitted preprocessing produces 38 model features.
+4. Compare a linear-regression baseline with the default random forest.
+5. Run a 15-iteration, 5-fold `RandomizedSearchCV` for a tuned forest and compare its held-out
+   metrics. The default forest was retained because it performed better on the reported test
+   split.
 
-| Model | Train R² | Test R² | MAE | RMSE |
-| --- | --- | --- | --- | --- |
-| Linear Regression | 0.724 | 0.740 | 0.536 | 0.676 |
-| Random Forest (default, deployed) | 0.981 | 0.878 | 0.347 | 0.463 |
-| Random Forest (tuned) | 0.955 | 0.865 | 0.369 | 0.487 |
+Reported results from that split:
 
-## Project structure
+| Model                             | Train R² | Test R² | Test MAE | Test RMSE |
+| --------------------------------- | -------: | ------: | -------: | --------: |
+| Linear regression                 |    0.724 |   0.740 |    0.536 |     0.676 |
+| Random forest, default (deployed) |    0.981 |   0.878 |    0.347 |     0.463 |
+| Random forest, tuned              |    0.955 |   0.865 |    0.369 |     0.487 |
 
-- `auth_backend/`: FastAPI backend (accounts, profile, history, prediction) and the saved model
-- `frontend/`: web pages for the app
-- `ML_Project.ipynb`: data analysis and model training notebook
-- `Mental_Health_Model.pkl`: saved model pipeline
+These are results from one train/test split, not independent external or clinical validation.
+The train/test gap for the deployed forest suggests some overfitting; use the estimates cautiously.
+The current source checkout contains the inference and model-conversion code, not an automated
+model-training pipeline. Retain or restore the original training notebook if you need to reproduce
+the fit and evaluation.
 
-## Run locally
+### Private model asset
 
-1. Backend: in `auth_backend`, create a virtual environment (Python 3.12), run `pip install -r requirements.txt`, then `uvicorn app.main:app --reload`.
-2. Frontend: set `window.API_BASE` in `frontend/config.js` to the backend address and open the `frontend` folder with a local web server.
-3. Settings are read from environment variables: `DATABASE_URL`, `SECRET_KEY`, `CORS_ORIGINS`.
+The compact model file is deliberately excluded from Git and is never included in the browser
+bundle. Supply the approved model asset privately at
+`backend/private/models/mental-health-rf-e8b046afe2.bin`, or set `MODEL_BINARY_PATH` to its
+location. Do not commit the binary or a pickle model. If converting a trusted fitted pickle, use
+the same scikit-learn version that created it:
 
-## Limitations
+```powershell
+py -3 -m pip install scikit-learn joblib numpy
+py -3 backend\scripts\convert_model.py C:\path\to\Mental_Health_Model.pkl backend\private\models\mental-health-rf-e8b046afe2.bin
+```
 
-Single dataset whose description does not say it was collected from real students; ages 18 to 24; results show associations, not causes. The deployed model overfits somewhat (train R² 0.981 vs test R² 0.878). Next steps: a separate validation set, feature importance, error analysis and testing with real users.
+The converter prints the model fingerprint and preprocessing constants. Replacing the model also
+requires updating the matching preprocessing constants and model version in
+[`frontend/src/lib/model.ts`](frontend/src/lib/model.ts). Only unpickle files you trust.
 
-## AI assistance disclosure
+## How support suggestions are generated
 
-AI assistance (Claude) was used for the account and profile features, deployment help, and presentation and voice-over material. The model analysis in the notebook is the team's work.
+There is **no fitted recommendation model**: the project has no labeled intervention outcomes
+from which to train or validate one. Instead, `backend/app/recommendations/engine.py` ranks a
+small catalog of optional, low-risk habits using reported behaviors, profile goals, recent
+check-ins, activity summaries, and the user's own completion/feedback history. Some wording is
+adapted to the user's academic level, platform, and use purpose. Demographics do not affect
+ranking.
+
+The existing score estimate is context only; recommendations do not claim to predict or cause a
+score change. The application does not ask for a separate target score. Completing an activity is
+not interpreted as evidence that it improved wellbeing. The Colab bundle's example plan is
+illustrative, not a prediction or an outcome claim.
+
+## Project layout
+
+```text
+backend/
+  app/                  FastAPI routes, persistence models, schemas, recommender
+  datasets/             Supplied CSV used for predictor training/reference statistics
+  notebooks/            Colab action-plan notebook
+  private/models/       Local-only compact score model (not committed)
+  scripts/              Model conversion tooling
+  tests/                Backend tests
+frontend/
+  src/                  TanStack application, model inference and pages
+recommendation_bundle/  Colab-generated recommender example and metadata
+```
+
+## Run locally on Windows
+
+Requirements: Node.js 20.19+ (or 22.12+) and Python 3.12+.
+
+From the project root:
+
+```powershell
+if (-not (Test-Path .env)) { Copy-Item .env.example .env }
+npm install
+npm run setup:api
+```
+
+Open `.env` and replace `SECRET_KEY` and `INTERNAL_API_KEY` with private random values. The
+example uses the local SQLite database at `backend/dev.db`. To use PostgreSQL, set
+`DATABASE_URL` to a SQLAlchemy-compatible PostgreSQL connection string. Set `ADMIN_EMAILS` to the
+account email(s) allowed to use restricted research features.
+
+Start the API and web app in separate PowerShell terminals from the project root:
+
+```powershell
+npm run dev:api
+```
+
+```powershell
+npm run dev
+```
+
+Open the local URL printed by Vite, normally <http://127.0.0.1:5173>. The API health endpoint is
+<http://127.0.0.1:8000/health>; interactive API documentation is at
+<http://127.0.0.1:8000/docs>.
+
+The API creates missing tables in the configured database at startup. The compact model binary
+must be supplied separately for score predictions to work.
+
+## Tests and checks
+
+```powershell
+npm run typecheck
+npm test
+npm run build
+```
+
+For the backend tests, install the test-only requirements and run from the repository root:
+
+```powershell
+py -3 -m pip install -r backend\requirements-test.txt
+py -3 -m unittest discover -s backend\tests
+```
+
+## Privacy and safety
+
+- Never commit `.env`, database files, private model binaries/pickles, user records, or identifiable
+  check-in notes.
+- Research exports are restricted by administrator email and user consent.
+- Crisis resources are provided separately from the recommender. If someone may be in immediate
+  danger, contact local emergency services or a crisis service.
+- This software is a student wellbeing project and is not clinically validated.

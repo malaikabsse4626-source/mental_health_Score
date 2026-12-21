@@ -1,0 +1,10 @@
+{
+  "recommendation_version": "content-ranker-v1.0",
+  "score_model_version": "rf-e8b046afe2",
+  "architecture": "context-aware content-based action ranking",
+  "fitted_recommendation_model": null,
+  "training_status": "not applicable: no labeled intervention outcomes",
+  "dataset_used_for_intervention_training": null,
+  "example_plan_is_illustrative": true,
+  "uses_demographics_for_ranking": false
+}

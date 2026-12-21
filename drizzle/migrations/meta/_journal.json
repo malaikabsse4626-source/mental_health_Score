@@ -1,0 +1,41 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1797420241484,
+      "tag": "0000_create_profiles_submissions_legacy",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1797421084046,
+      "tag": "0001_tighten_profile_and_submission_grants",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797421361097,
+      "tag": "0002_daily_tracker_schema",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1797421394156,
+      "tag": "0003_researcher_invites",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1797598953828,
+      "tag": "0004_referral_services",
+      "breakpoints": true
+    }
+  ]
+}

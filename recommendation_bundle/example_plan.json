@@ -1,0 +1,92 @@
+{
+  "illustrative_only": true,
+  "plan": {
+    "recommendation_version": "content-ranker-v1.0",
+    "score_model_version": "rf-e8b046afe2",
+    "input_signature": "b8272a26067c9530b03e12f59a80fe07a19f24a93c01479e9f34f45260525f09",
+    "generated_at": "2026-12-21T19:25:23.528696+00:00",
+    "current_score": 5.2,
+    "target_score": 6.5,
+    "target_gap": 1.3,
+    "target_gap_note": "A larger gap modestly favors shorter actions and broadens the plan; this is a planning heuristic, not a forecast or guarantee.",
+    "recommendations": [
+      {
+        "action_id": "stress_pause",
+        "title": "Make room for a brief reset",
+        "suggestion": "Pause between tasks for a few minutes. Try a comfortable breathing, stretching, or grounding exercise. Stop if an exercise feels uncomfortable and choose another reset.",
+        "cadence": "daily, when useful",
+        "duration_minutes": 5,
+        "relevance_score": 0.6078,
+        "personalization_basis": "the user's reported stress level",
+        "drivers": [
+          "stress"
+        ],
+        "adaptation_note": null
+      },
+      {
+        "action_id": "movement_break",
+        "title": "Add a short movement break",
+        "suggestion": "Choose an accessible activity you enjoy, such as a walk or stretch. Start with ten minutes or less if that feels more manageable. Skip or adapt it whenever movement is not appropriate for you.",
+        "cadence": "3 times this week",
+        "duration_minutes": 10,
+        "relevance_score": 0.51,
+        "personalization_basis": "reported activity compared with the user's activity goal",
+        "drivers": [
+          "movement_gap",
+          "stress"
+        ],
+        "adaptation_note": null
+      },
+      {
+        "action_id": "sleep_wind_down",
+        "title": "Set a gentle wind-down cue",
+        "suggestion": "Choose a realistic time to start winding down. Try one quiet, screen-free activity before bed. Adjust the routine if it does not fit your schedule.",
+        "cadence": "daily",
+        "duration_minutes": 10,
+        "relevance_score": 0.3607,
+        "personalization_basis": "reported sleep compared with the user's sleep goal",
+        "drivers": [
+          "sleep_gap",
+          "stress"
+        ],
+        "adaptation_note": null
+      },
+      {
+        "action_id": "study_rest_rhythm",
+        "title": "Plan a study-and-rest rhythm",
+        "suggestion": "Choose one priority for your next study session. Add a short break at a point that works for you. Keep your course deadlines and personal needs in view. Adapt it to your undergraduate workload.",
+        "cadence": "for one study session",
+        "duration_minutes": 10,
+        "relevance_score": 0.1636,
+        "personalization_basis": "the user's reported stress level",
+        "drivers": [
+          "stress",
+          "sleep_gap"
+        ],
+        "adaptation_note": null
+      }
+    ],
+    "daily_plan": [
+      "stress_pause",
+      "sleep_wind_down"
+    ],
+    "weekly_plan": [
+      "stress_pause",
+      "movement_break",
+      "sleep_wind_down",
+      "study_rest_rhythm"
+    ],
+    "next_step": null,
+    "context": {
+      "academic_level": "Undergraduate",
+      "purpose_of_use": "Entertainment",
+      "platform": "Instagram",
+      "reference_note": null,
+      "demographic_note": "Age, gender, and country are validated but do not change ranking."
+    },
+    "safety": {
+      "disclaimer": "General wellness ideas only. This is not a diagnosis, treatment, or clinical advice. Completing an activity does not imply it caused a score change.",
+      "urgent_support": "If you may harm yourself or are in immediate danger, contact local emergency services or a crisis support line now."
+    }
+  }
+}

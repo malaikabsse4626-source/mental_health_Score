@@ -1,0 +1,7 @@
+fastapi
+uvicorn[standard]
+sqlalchemy>=2,<3
+psycopg[binary]
+pydantic[email]
+PyJWT
+argon2-cffi
