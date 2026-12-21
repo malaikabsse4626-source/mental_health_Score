@@ -1,3 +1,7 @@
+**Demo Video link:** https://drive.google.com/file/d/1PJLwq_S_IuNuTLpnyeLj-0lSBtoI4bte/view?usp=sharing
+
+
+
 # Student Mental Health Score
 
 A student wellbeing web app for daily check-ins, mental-health score estimates, personal history,
