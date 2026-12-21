@@ -1,4 +1,5 @@
 import tailwindcss from "@tailwindcss/vite";
+import { nitro } from "nitro/vite";
 import react from "@vitejs/plugin-react";
 import { tanstackStart } from "@tanstack/react-start/plugin/vite";
 import path from "node:path";
@@ -23,7 +24,7 @@ export default defineConfig(({ mode }) => {
   return {
     root: FRONTEND_ROOT,
     envDir: PROJECT_ROOT,
-    plugins: [tanstackStart(), react(), tailwindcss()],
+    plugins: [tanstackStart(), nitro(), react(), tailwindcss()],
     resolve: { tsconfigPaths: true },
     server: { host: "127.0.0.1", port: 5173, strictPort: true },
   };
